@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Cognifin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1c1c1c;--border:#252525;--border2:#2e2e2e;--text:#f2f0eb;--text2:#a09a90;--text3:#5a5650;--accent:#00e5a0;--red:#e05555;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;cursor:none;display:flex;align-items:center;justify-content:center;position:relative;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:100;opacity:0.4;}
+.glow{position:fixed;width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,160,0.05) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cursor{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(0,229,160,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.15s ease-out;}
+.wrap{position:relative;z-index:10;width:100%;max-width:440px;padding:20px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:36px;animation:fadeUp 0.5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+.logo-mark{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),#00a070);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#000;}
+.logo-text{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;}
+h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;letter-spacing:-1px;margin-bottom:6px;}
+.sub{font-size:13px;color:var(--text3);margin-bottom:24px;}
+
+/* Google button */
+.btn-google{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s;margin-bottom:6px;}
+.btn-google:hover{background:#f8f8f8;box-shadow:0 2px 12px rgba(0,0,0,0.15);transform:translateY(-1px);}
+.google-note{font-size:11px;color:var(--text3);text-align:center;margin-bottom:4px;}
+.divider{text-align:center;margin:20px 0;position:relative;}
+.divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border);}
+.divider span{background:var(--bg2);padding:0 14px;font-size:12px;color:var(--text3);position:relative;}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+label{display:block;font-size:12px;color:var(--text2);font-weight:500;margin-bottom:7px;letter-spacing:0.3px;}
+input,select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color 0.2s;margin-bottom:16px;-webkit-appearance:none;}
+input:focus,select:focus{border-color:var(--accent);}
+input::placeholder{color:var(--text3);}
+select option{background:var(--bg3);}
+.btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn:hover{opacity:0.85;}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.err{background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:16px;display:none;}
+.footer-link{text-align:center;margin-top:20px;font-size:13px;color:var(--text3);}
+.footer-link a{color:var(--accent);text-decoration:none;}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="glow"></div>
+
+<!-- Google One Tap -->
+<div id="g_id_onload"
+     data-client_id="GOOGLE_CLIENT_ID_PLACEHOLDER"
+     data-callback="handleGoogleCredential"
+     data-auto_prompt="false">
+</div>
+
+<div class="wrap">
+  <a href="/login" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);text-decoration:none;margin-bottom:28px;">← Back to sign in</a>
+  <div class="card">
+    <div class="logo"><div class="logo-mark">C</div><div class="logo-text">Cognifin</div></div>
+    <h1>Create account</h1>
+    <p class="sub">Join Cognifin. Your financial autopilot starts here.</p>
+
+    <div class="err" id="errMsg"></div>
+
+    <!-- Google Sign-Up -->
+    <button class="btn-google" onclick="google.accounts.id.prompt()" id="googleBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      Sign up with Google
+    </button>
+    <p class="google-note">Instant sign-up — no password needed</p>
+
+    <div class="divider"><span>or create with username</span></div>
+
+    <div class="row2">
+      <div><label>First Name</label><input type="text" id="firstName" placeholder="Rohit" /></div>
+      <div><label>Last Name</label><input type="text" id="lastName" placeholder="Mehta" /></div>
+    </div>
+    <label>Username</label>
+    <input type="text" id="username" placeholder="rohit_m" autocomplete="username" />
+    <label>Email</label>
+    <input type="email" id="email" placeholder="rohit@example.com" />
+    <label>City</label>
+    <select id="city">
+      <option value="">Select city</option>
+      <option>Bangalore</option><option>Mumbai</option><option>Delhi</option>
+      <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+      <option>Kolkata</option><option>Ahmedabad</option><option>Other</option>
+    </select>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Min. 8 characters" />
+
+    <button class="btn" id="regBtn" onclick="doRegister()">
+      <span id="regBtnText">Create Account</span>
+    </button>
+    <div class="footer-link">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+
+<script>
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);});
+
+// Google callback (same as login page)
+async function handleGoogleCredential(response) {
+  const btn=document.getElementById('googleBtn'); btn.disabled=true;
+  btn.innerHTML='<div class="spinner" style="border-top-color:#4285F4;border-color:rgba(0,0,0,0.1)"></div> Creating account...';
+  try {
+    const r=await fetch('/api/auth?action=google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:response.credential})});
+    const d=await r.json();
+    if(d.error){showErr('Google sign-up failed: '+d.error);}
+    else{localStorage.setItem('cognifin_session',d.sessionId);localStorage.setItem('cognifin_user',JSON.stringify(d.user));window.location.href='/dashboard';}
+  } catch(e){showErr('Google sign-up failed. Please try again.');}
+  finally{btn.disabled=false;btn.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg> Sign up with Google';}
+}
+
+async function doRegister(){
+  const btn=document.getElementById('regBtn'),txt=document.getElementById('regBtnText');
+  const fn=document.getElementById('firstName').value.trim(),ln=document.getElementById('lastName').value.trim();
+  const u=document.getElementById('username').value.trim(),e=document.getElementById('email').value.trim();
+  const c=document.getElementById('city').value,p=document.getElementById('password').value;
+  if(!fn||!ln||!u||!e||!p){showErr('All fields are required.');return;}
+  if(p.length<8){showErr('Password must be at least 8 characters.');return;}
+  if(!u.match(/^[a-zA-Z0-9_]+$/)){showErr('Username: letters, numbers and underscores only.');return;}
+  btn.disabled=true;txt.innerHTML='<div class="spinner"></div>';
+  try{
+    const r=await fetch('/api/auth?action=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({firstName:fn,lastName:ln,username:u,email:e,city:c,password:p})});
+    const d=await r.json();
+    if(d.error){showErr(d.error);}
+    else{localStorage.setItem('cognifin_session',d.sessionId);localStorage.setItem('cognifin_user',JSON.stringify(d.user));window.location.href='/dashboard';}
+  }catch(ex){showErr('Connection error.');}
+  finally{btn.disabled=false;txt.textContent='Create Account';}
+}
+function showErr(m){const e=document.getElementById('errMsg');e.textContent=m;e.style.display='block';}
+</script>
+</body>
+</html>

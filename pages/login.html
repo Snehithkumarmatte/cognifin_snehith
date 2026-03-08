@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Cognifin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1c1c1c;--border:#252525;--border2:#2e2e2e;--text:#f2f0eb;--text2:#a09a90;--text3:#5a5650;--accent:#00e5a0;--red:#e05555;--gold:#d4a843;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;cursor:none;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:100;opacity:0.4;}
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent);}
+.glow{position:fixed;width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,160,0.05) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cursor{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.2s,height 0.2s;mix-blend-mode:difference;}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(0,229,160,0.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.15s ease-out;}
+.login-wrap{position:relative;z-index:10;width:100%;max-width:420px;padding:20px;}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);text-decoration:none;margin-bottom:32px;transition:color 0.2s;}
+.back-link:hover{color:var(--text2);}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:40px;animation:fadeUp 0.5s ease both;}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#00a070);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#000;}
+.logo-text{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;}
+h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;letter-spacing:-1px;margin-bottom:8px;}
+.sub{font-size:13px;color:var(--text3);margin-bottom:28px;line-height:1.6;}
+
+/* ── Google button ── */
+.btn-google{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s;margin-bottom:4px;}
+.btn-google:hover{background:#f8f8f8;box-shadow:0 2px 12px rgba(0,0,0,0.15);transform:translateY(-1px);}
+.btn-google svg{flex-shrink:0;}
+.google-note{font-size:11px;color:var(--text3);text-align:center;margin-bottom:4px;}
+
+.divider{text-align:center;margin:22px 0;position:relative;}
+.divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border);}
+.divider span{background:var(--bg2);padding:0 14px;font-size:12px;color:var(--text3);position:relative;}
+
+.form-group{margin-bottom:18px;}
+label{display:block;font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px;letter-spacing:0.3px;}
+input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;}
+input:focus{border-color:var(--accent);}
+input::placeholder{color:var(--text3);}
+.btn-submit{width:100%;background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-submit:hover{opacity:0.85;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,229,160,0.2);}
+.btn-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+.demo-accounts{display:flex;flex-direction:column;gap:8px;}
+.demo-btn{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;}
+.demo-btn:hover{border-color:rgba(0,229,160,0.3);color:var(--text);}
+.demo-btn .creds{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);}
+.error-msg{background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:16px;display:none;}
+.footer-link{text-align:center;margin-top:24px;font-size:13px;color:var(--text3);}
+.footer-link a{color:var(--accent);text-decoration:none;}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Google One Tap overlay tweak */
+#g_id_onload{position:fixed!important;top:0;right:0;}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="grid-bg"></div>
+<div class="glow"></div>
+
+<!-- Google One Tap (auto-popup on page load) -->
+<div id="g_id_onload"
+     data-client_id="GOOGLE_CLIENT_ID_PLACEHOLDER"
+     data-callback="handleGoogleCredential"
+     data-auto_prompt="true"
+     data-cancel_on_tap_outside="false">
+</div>
+
+<div class="login-wrap">
+  <a href="/" class="back-link">← Back to home</a>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark">C</div>
+      <div class="logo-text">Cognifin</div>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your financial autopilot.</p>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Google Sign-In button -->
+    <button class="btn-google" onclick="triggerGoogleSignIn()" id="googleBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      <span id="googleBtnText">Continue with Google</span>
+    </button>
+    <p class="google-note">New users are registered automatically</p>
+
+    <div class="divider"><span>or sign in with username</span></div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="user123" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn-submit" id="loginBtn" onclick="doLogin()">
+      <span id="loginBtnText">Sign In</span>
+    </button>
+
+    <div class="divider"><span>demo accounts</span></div>
+    <div class="demo-accounts">
+      <button class="demo-btn" onclick="fillDemo('user123','Cognifin@2026')">
+        <span>Rohit M. · Bangalore <span style="font-size:11px;color:var(--text3);">₹2,49,980 portfolio</span></span>
+        <span class="creds">user123 / Cognifin@2026</span>
+      </button>
+      <button class="demo-btn" onclick="fillDemo('priya_k','Cognifin@2026')">
+        <span>Priya K. · Mumbai <span style="font-size:11px;color:var(--text3);">₹21,82,500 portfolio</span></span>
+        <span class="creds">priya_k / Cognifin@2026</span>
+      </button>
+      <button class="demo-btn" onclick="fillDemo('arjun_s','Cognifin@2026')">
+        <span>Arjun S. · Hyderabad <span style="font-size:11px;color:var(--text3);">₹28,750 portfolio</span></span>
+        <span class="creds">arjun_s / Cognifin@2026</span>
+      </button>
+    </div>
+    <div class="footer-link">New user? <a href="/register">Create account</a></div>
+  </div>
+</div>
+
+<script>
+// ── Custom cursor ──
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);});
+document.querySelectorAll('input,button,a').forEach(el=>{el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';});el.addEventListener('mouseleave',()=>{cursor.style.width='10px';cursor.style.height='10px';});});
+
+// ── Auto-redirect if already logged in ──
+const sid=localStorage.getItem('cognifin_session');
+if(sid){fetch('/api/auth?action=me',{headers:{'x-session-id':sid}}).then(r=>r.json()).then(d=>{if(d.user)window.location.href='/dashboard';}).catch(()=>{});}
+
+// ── Google Sign-In ──
+function triggerGoogleSignIn(){
+  // Uses Google Identity Services popup flow
+  google.accounts.id.prompt();
+}
+
+// Called by Google after user picks account
+async function handleGoogleCredential(response) {
+  const btn = document.getElementById('googleBtn');
+  const txt = document.getElementById('googleBtnText');
+  const err = document.getElementById('errorMsg');
+  err.style.display = 'none';
+  btn.disabled = true;
+  txt.innerHTML = '<div class="spinner" style="border-top-color:#4285F4;border-color:rgba(0,0,0,0.1);"></div> Signing in...';
+
+  try {
+    const r = await fetch('/api/auth?action=google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const d = await r.json();
+    if (d.error) {
+      showError('Google sign-in failed: ' + d.error);
+    } else {
+      localStorage.setItem('cognifin_session', d.sessionId);
+      localStorage.setItem('cognifin_user', JSON.stringify(d.user));
+      window.location.href = '/dashboard';
+    }
+  } catch(e) {
+    showError('Google sign-in failed. Please try again.');
+  } finally {
+    btn.disabled = false;
+    txt.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg> Continue with Google';
+  }
+}
+
+// ── Username/password login ──
+function fillDemo(u,p){document.getElementById('username').value=u;document.getElementById('password').value=p;}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+async function doLogin(){
+  const btn=document.getElementById('loginBtn'),txt=document.getElementById('loginBtnText'),err=document.getElementById('errorMsg');
+  const u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;
+  if(!u||!p){showError('Please enter username and password.');return;}
+  btn.disabled=true;txt.innerHTML='<div class="spinner"></div>';err.style.display='none';
+  try{
+    const r=await fetch('/api/auth?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(d.error){showError(d.error);}
+    else{localStorage.setItem('cognifin_session',d.sessionId);localStorage.setItem('cognifin_user',JSON.stringify(d.user));window.location.href='/dashboard';}
+  }catch(e){showError('Cannot connect to server.');}
+  finally{btn.disabled=false;txt.textContent='Sign In';}
+}
+function showError(msg){const e=document.getElementById('errorMsg');e.textContent=msg;e.style.display='block';}
+</script>
+</body>
+</html>
